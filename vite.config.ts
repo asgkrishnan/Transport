@@ -1,9 +1,8 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { cloudflare } from '@cloudflare/vite-plugin';
 
-export default defineConfig(({ command }) => ({
-  plugins: [react(), ...(command === 'build' ? [cloudflare()] : [])],
+export default defineConfig({
+  plugins: [react()],
   build: {
     rollupOptions: {
       output: {
@@ -13,4 +12,4 @@ export default defineConfig(({ command }) => ({
       },
     },
   },
-}));
+});

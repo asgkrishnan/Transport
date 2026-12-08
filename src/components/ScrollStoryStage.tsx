@@ -3,17 +3,18 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import {
-  Anchor,
   ArrowDown,
   ArrowUpRight,
   Box,
   Compass,
-  Plane,
+  Navigation,
   Radio,
   ShieldCheck,
+  Truck,
   Warehouse,
 } from 'lucide-react';
 import { renderFreightFrame } from '../canvas/freightCanvasRenderer';
+import { BRAND_NAME, HUB_LOCATION } from '../data/transportConfig';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -29,18 +30,18 @@ const smoothstep = (e0: number, e1: number, x: number) => {
 
 function getActMeta(p: number) {
   if (p < 0.18) {
-    return { code: 'ACT 01', label: 'PORT REACH-STACKER LIFT', darkBg: false };
+    return { code: 'ACT 01', label: 'YARD CONTAINER LIFT', darkBg: false };
   }
   if (p < 0.42) {
-    return { code: 'ACT 02', label: 'INTERMODAL TRUCK COUPLING', darkBg: false };
+    return { code: 'ACT 02', label: 'TRAILER COUPLING', darkBg: false };
   }
   if (p < 0.62) {
     return { code: 'ACT 03', label: 'HIGHWAY TELEMETRY CORRIDOR', darkBg: false };
   }
   if (p < 0.86) {
-    return { code: 'ACT 04', label: 'DEEP-SEA FCL CORRIDOR', darkBg: true };
+    return { code: 'ACT 04', label: 'PAN-INDIA EXPRESSWAY', darkBg: true };
   }
-  return { code: 'ACT 05', label: 'CONNECTING CONTINENTS', darkBg: true };
+  return { code: 'ACT 05', label: 'CONNECTING INDIA BY ROAD', darkBg: true };
 }
 
 export function ScrollStoryStage({ onOpenQuote }: ScrollStoryStageProps) {
@@ -165,22 +166,22 @@ export function ScrollStoryStage({ onOpenQuote }: ScrollStoryStageProps) {
         />
 
         {/* Top Editorial Navigation Bar */}
-        <header className="pointer-events-none fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-1.5 sm:gap-3 px-2.5 sm:px-8 py-3 sm:py-5">
+        <header className="pointer-events-none fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-1 sm:gap-3 px-2 sm:px-8 py-3 sm:py-5">
           <div
-            className={`pointer-events-auto inline-flex items-center gap-1.5 sm:gap-2 rounded-full border px-2.5 sm:px-3.5 py-1.5 sm:py-2 backdrop-blur-md transition-colors duration-300 shrink-0 ${
+            className={`pointer-events-auto inline-flex items-center gap-1.5 sm:gap-2 rounded-full border px-2 sm:px-3.5 py-1.5 sm:py-2 backdrop-blur-md transition-colors duration-300 shrink-0 ${
               act.darkBg
                 ? 'border-white/15 bg-[#060A14]/75 text-white'
                 : 'border-slate-900/15 bg-white/75 text-[#060A14]'
             }`}
           >
-            <span className="h-2 w-2 rounded-full bg-[#0284C7] animate-pulse shrink-0" />
-            <span className="font-display text-[11px] sm:text-base font-extrabold tracking-tight whitespace-nowrap">
-              VELOX FREIGHT
+            <span className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-[#0284C7] animate-pulse shrink-0" />
+            <span className="font-display text-[8.5px] sm:text-sm md:text-base font-extrabold tracking-tight whitespace-nowrap">
+              {BRAND_NAME}
             </span>
           </div>
 
           <div
-            className={`inline-flex items-center gap-1 sm:gap-2 rounded-full border px-2.5 sm:px-4 py-1 sm:py-1.5 font-mono text-[9px] sm:text-[11px] uppercase tracking-wider sm:tracking-widest backdrop-blur-md transition-colors duration-300 shrink-0 ${
+            className={`inline-flex items-center gap-1 sm:gap-2 rounded-full border px-1.5 sm:px-4 py-1 sm:py-1.5 font-mono text-[8px] sm:text-[11px] uppercase tracking-wider sm:tracking-widest backdrop-blur-md transition-colors duration-300 shrink-0 ${
               act.darkBg
                 ? 'border-sky-400/25 bg-[#060A14]/75 text-sky-300'
                 : 'border-slate-900/15 bg-white/75 text-slate-700'
@@ -194,9 +195,10 @@ export function ScrollStoryStage({ onOpenQuote }: ScrollStoryStageProps) {
           <button
             type="button"
             onClick={onOpenQuote}
-            className="pointer-events-auto inline-flex items-center gap-1 sm:gap-1.5 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold text-[11px] sm:text-sm px-2.5 sm:px-4 py-1.5 sm:py-2 shadow-lg transition-colors shrink-0 whitespace-nowrap"
+            className="pointer-events-auto inline-flex items-center gap-1 sm:gap-1.5 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold text-[9.5px] sm:text-sm px-2.5 sm:px-4 py-1.5 sm:py-2 shadow-lg transition-colors shrink-0 whitespace-nowrap"
           >
-            <span>Book Cargo</span>
+            <span className="sm:hidden">Quote</span>
+            <span className="hidden sm:inline">Book Cargo</span>
             <ArrowUpRight className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
           </button>
         </header>
@@ -210,15 +212,15 @@ export function ScrollStoryStage({ onOpenQuote }: ScrollStoryStageProps) {
           <div className="mx-auto max-w-6xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-slate-900/15 bg-white/70 px-3 py-1 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-slate-700 mb-3">
               <Compass className="h-3.5 w-3.5 text-[#0284C7]" />
-              <span>PORT TERMINAL · BERTH 04</span>
+              <span>{HUB_LOCATION}</span>
             </div>
             <h1 className="font-display text-[19px] sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#060A14] leading-[1.02] max-w-4xl">
-              GLOBAL FREIGHT,{' '}
-              <span className="text-[#0284C7]">CHOREOGRAPHED.</span>
+              PAN-INDIA ROAD FREIGHT,{' '}
+              <span className="text-[#0284C7]">DELIVERED.</span>
             </h1>
             <p className="mt-3 max-w-md text-xs sm:text-sm text-slate-700 leading-relaxed">
-              Scroll to follow one container from port reach-stacker lift to highway
-              corridor and transoceanic vessel.
+              Scroll to follow one SRI RAJAGOPAL container from yard lift to
+              heavy-duty trailer coupling and Pan-India expressway dispatch.
             </p>
             <div className="mt-4 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-[#0284C7]">
               <ArrowDown className="h-3.5 w-3.5 animate-bounce" />
@@ -237,7 +239,7 @@ export function ScrollStoryStage({ onOpenQuote }: ScrollStoryStageProps) {
             className="whitespace-nowrap font-bebas text-4xl sm:text-7xl tracking-wider text-white/15 select-none mb-4 sm:mb-6"
             style={{ transform: `translateX(${act2MarqueeX}px)` }}
           >
-            EVERYTHING FREIGHT UNDER ONE ROOF · EVERYTHING FREIGHT UNDER ONE ROOF ·
+            PAN-INDIA CONTAINER FLEET · EVERYTHING ROAD FREIGHT · PAN-INDIA CONTAINER FLEET ·
           </div>
 
           <div className="mx-auto w-full max-w-6xl grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-5">
@@ -245,20 +247,20 @@ export function ScrollStoryStage({ onOpenQuote }: ScrollStoryStageProps) {
               {
                 Icon: Warehouse,
                 title: 'WAREHOUSING & 3PL',
-                code: '01 // FULFILLMENT',
-                desc: 'Bonded port-side storage, pallet cross-docking, and automated inventory sync.',
+                code: '01 // HUB STORAGE',
+                desc: 'Namakkal & metro hub storage, pallet cross-docking, and automated dispatch sync.',
               },
               {
                 Icon: Box,
-                title: 'PROJECT CARGO',
-                code: '02 // HEAVY LIFT',
-                desc: 'Oversized industrial machinery, flat-rack rigging, and escorted road permits.',
+                title: 'HEAVY PROJECT LORRY',
+                code: '02 // ODC & RIGGING',
+                desc: '40ft trailers, industrial machinery transport, and escorted highway permits.',
               },
               {
-                Icon: Plane,
-                title: 'AIR FREIGHT',
-                code: '03 // EXPRESS AIR',
-                desc: 'Priority tarmac-to-door charters with customs pre-clearance in under 4 hours.',
+                Icon: Truck,
+                title: 'PAN-INDIA EXPRESS ROAD',
+                code: '03 // FTL & PTL FLEET',
+                desc: 'Dedicated 20ft & 32ft SXL/MXL container lorries running daily metro corridors.',
               },
             ].map(({ Icon, title, code, desc }) => (
               <div
@@ -319,23 +321,23 @@ export function ScrollStoryStage({ onOpenQuote }: ScrollStoryStageProps) {
           </div>
         </section>
 
-        {/* ACT 4 OVERLAY (63% - 86%): Deep Ocean Corridor Telemetry */}
+        {/* ACT 4 OVERLAY (63% - 86%): Pan-India Express Highway Telemetry */}
         <section
           aria-hidden={act4Opacity < 0.05}
           className="pointer-events-none absolute bottom-20 sm:bottom-10 right-4 sm:right-14 z-20 max-w-[290px] sm:max-w-sm"
           style={{ opacity: act4Opacity }}
         >
-          <div className="rounded-2xl border border-sky-300/25 bg-[#060A14]/75 backdrop-blur-md p-4 sm:p-5 text-white shadow-xl">
+          <div className="rounded-2xl border border-sky-300/25 bg-[#060A14]/80 backdrop-blur-md p-4 sm:p-5 text-white shadow-xl">
             <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-sky-400">
-              <Anchor className="h-3.5 w-3.5" />
-              <span>OCEAN FCL CORRIDOR · 21.4 KTS</span>
+              <Navigation className="h-3.5 w-3.5" />
+              <span>PAN-INDIA EXPRESSWAY · 24/7 GPS</span>
             </div>
             <h2 className="mt-1.5 font-display text-lg sm:text-xl font-bold">
-              Transoceanic Vessel Routing
+              Namakkal to Metro Corridors
             </h2>
             <p className="mt-1 text-xs text-slate-300 leading-relaxed">
-              Direct weekly sailings linking Indian Ocean hubs to European &amp; APAC
-              deep-water terminals.
+              Direct FTL &amp; PTL container lorry dispatches linking Tamil Nadu hubs
+              to Salem, Bengaluru, Chennai, Hyderabad &amp; Mumbai.
             </p>
           </div>
         </section>
@@ -347,12 +349,12 @@ export function ScrollStoryStage({ onOpenQuote }: ScrollStoryStageProps) {
           style={{ opacity: act5Opacity }}
         >
           <div className="mx-auto max-w-3xl">
-            <div className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.28em] text-sky-300 mb-2">
-              GLOBAL LOGISTICS · ZERO HIDDEN SURCHARGES
+            <div className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.26em] text-sky-300 mb-2">
+              {BRAND_NAME} · {HUB_LOCATION}
             </div>
-            <h2 className="font-display text-2xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.02]">
-              CONNECTING CONTINENTS ·{' '}
-              <span className="text-sky-400">TRANSPARENT FREIGHT</span>
+            <h2 className="font-display text-xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.04]">
+              CONNECTING INDIA BY ROAD ·{' '}
+              <span className="text-sky-400">ON-TIME CONTAINER FLEET</span>
             </h2>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3 pointer-events-auto">
               <button
@@ -360,7 +362,7 @@ export function ScrollStoryStage({ onOpenQuote }: ScrollStoryStageProps) {
                 onClick={onOpenQuote}
                 className="inline-flex items-center gap-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-xs sm:text-sm px-6 py-3 shadow-xl transition-colors"
               >
-                <span>Get Instant Freight Quote</span>
+                <span>Book Container Lorry</span>
                 <ArrowUpRight className="h-4 w-4" />
               </button>
               <button

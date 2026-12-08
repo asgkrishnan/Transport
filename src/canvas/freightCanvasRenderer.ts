@@ -1,3 +1,5 @@
+import { CONTAINER_MARK } from '../data/transportConfig';
+
 export interface FreightRenderParams {
   ctx: CanvasRenderingContext2D;
   width: number;
@@ -82,12 +84,13 @@ function drawCorrugatedContainer(
   ctx.fillRect(w - cw, h - ch, cw, ch);
 
   // Stencil brand plate
-  if (w > 60) {
+  if (w > 50) {
     ctx.fillStyle = accentColor;
-    ctx.font = `700 ${Math.max(8, Math.round(h * 0.22))}px "JetBrains Mono", monospace`;
+    const fontSize = Math.max(7, Math.min(13, Math.round(h * 0.2)));
+    ctx.font = `700 ${fontSize}px "JetBrains Mono", monospace`;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ctx.fillText(label, w - padX * 1.4, h * 0.5);
+    ctx.fillText(label, w - padX * 1.2, h * 0.5);
   }
 
   ctx.restore();
@@ -282,7 +285,7 @@ function drawSideSemiTruck(
       80,
       '#FFFFFF',
       '#0284C7',
-      'VELOX'
+      CONTAINER_MARK
     );
   }
 
@@ -372,6 +375,17 @@ function drawTopDownTruck(
     ctx.stroke();
   }
 
+  // Top-down SRI RAJAGOPAL roof mark
+  ctx.save();
+  ctx.translate(0, -19);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = '#0284C7';
+  ctx.font = '700 8.5px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(CONTAINER_MARK, 0, 0);
+  ctx.restore();
+
   // Live GPS telemetry pulse ring
   const pulse = (elapsed * 0.9) % 1;
   ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - pulse) * 0.55})`;
@@ -383,176 +397,158 @@ function drawTopDownTruck(
   ctx.restore();
 }
 
-function drawTopDownShip(
+function drawPanIndiaExpressway(
   ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  scale: number,
+  width: number,
+  height: number,
+  baseScale: number,
   elapsed: number,
-  wakeAlpha: number
+  expandT: number,
+  zoomOut: number,
+  isMobile: boolean
 ) {
   ctx.save();
-  ctx.translate(cx, cy);
-  ctx.scale(scale, scale);
 
-  // Layered animated white foam bow & stern wakes
-  if (wakeAlpha > 0.02) {
-    // Soft wide outer V-wake
-    const outerWakeGrad = ctx.createLinearGradient(0, -140, 0, 340);
-    outerWakeGrad.addColorStop(0, `rgba(224, 242, 254, ${0.18 * wakeAlpha})`);
-    outerWakeGrad.addColorStop(0.5, `rgba(186, 230, 253, ${0.14 * wakeAlpha})`);
-    outerWakeGrad.addColorStop(1, 'rgba(186, 230, 253, 0)');
-    ctx.fillStyle = outerWakeGrad;
+  // Deep night-expressway canvas (#060A14 -> #0B1324)
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+  bgGrad.addColorStop(0, '#040812');
+  bgGrad.addColorStop(0.55, '#071122');
+  bgGrad.addColorStop(1, '#060A14');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, width, height);
+
+  // Subtle Pan-India GPS radar grid lines
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+  ctx.lineWidth = 1;
+  const gridStep = isMobile ? 54 : 84;
+  for (let gx = 0; gx < width; gx += gridStep) {
     ctx.beginPath();
-    ctx.moveTo(-48, 120);
-    ctx.quadraticCurveTo(-110, 220, -165, 340);
-    ctx.lineTo(165, 340);
-    ctx.quadraticCurveTo(110, 220, 48, 120);
-    ctx.closePath();
-    ctx.fill();
-
-    // Animated feathered foam crests along V-wake
-    for (let i = 0; i < 5; i++) {
-      const wavePhase = (elapsed * 0.55 + i * 0.2) % 1;
-      const alpha = (1 - wavePhase) * 0.42 * wakeAlpha;
-      ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
-      ctx.lineWidth = 4 - i * 0.4;
-      ctx.lineCap = 'round';
-      const spread = wavePhase * 42;
-      ctx.beginPath();
-      ctx.moveTo(-46 - spread * 0.2, 118 + wavePhase * 28);
-      ctx.quadraticCurveTo(-86 - spread, 210 + wavePhase * 55, -130 - spread * 1.4, 325);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(46 + spread * 0.2, 118 + wavePhase * 28);
-      ctx.quadraticCurveTo(86 + spread, 210 + wavePhase * 55, 130 + spread * 1.4, 325);
-      ctx.stroke();
-    }
-
-    // Frothy center propeller wash
-    const washGrad = ctx.createLinearGradient(0, 152, 0, 340);
-    washGrad.addColorStop(0, `rgba(255, 255, 255, ${0.58 * wakeAlpha})`);
-    washGrad.addColorStop(0.45, `rgba(224, 242, 254, ${0.26 * wakeAlpha})`);
-    washGrad.addColorStop(1, 'rgba(224, 242, 254, 0)');
-    ctx.fillStyle = washGrad;
-    ctx.beginPath();
-    ctx.moveTo(-22, 152);
-    ctx.lineTo(22, 152);
-    ctx.quadraticCurveTo(44, 245, 52, 340);
-    ctx.lineTo(-52, 340);
-    ctx.quadraticCurveTo(-44, 245, -22, 152);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  // Hull shadow
-  ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
-  ctx.beginPath();
-  ctx.moveTo(0, -196);
-  ctx.quadraticCurveTo(64, -140, 62, 148);
-  ctx.lineTo(44, 174);
-  ctx.lineTo(-44, 174);
-  ctx.lineTo(-62, 148);
-  ctx.quadraticCurveTo(-64, -140, 0, -196);
-  ctx.fill();
-
-  // Outer hull (waterline red trim + dark slate deck)
-  ctx.fillStyle = '#DC2626';
-  ctx.beginPath();
-  ctx.moveTo(0, -192);
-  ctx.quadraticCurveTo(60, -138, 58, 142);
-  ctx.lineTo(40, 166);
-  ctx.lineTo(-40, 166);
-  ctx.lineTo(-58, 142);
-  ctx.quadraticCurveTo(-60, -138, 0, -192);
-  ctx.fill();
-
-  ctx.fillStyle = '#0F172A';
-  ctx.strokeStyle = '#E2E8F0';
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.moveTo(0, -184);
-  ctx.quadraticCurveTo(54, -134, 52, 138);
-  ctx.lineTo(36, 160);
-  ctx.lineTo(-36, 160);
-  ctx.lineTo(-52, 138);
-  ctx.quadraticCurveTo(-54, -134, 0, -184);
-  ctx.fill();
-  ctx.stroke();
-
-  // Bow deck ribs
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(0, -180);
-  ctx.lineTo(0, -130);
-  ctx.stroke();
-
-  // Multi-bay colorful container stacks on cargo deck
-  const containerPalette = [
-    '#FFFFFF',
-    '#0284C7',
-    '#DC2626',
-    '#059669',
-    '#F59E0B',
-    '#1D4ED8',
-    '#F8FAFC',
-    '#0EA5E9',
-  ];
-  const cols = 4;
-  const rows = 6;
-  const cW = 20;
-  const cH = 34;
-  const startX = -((cols * cW + (cols - 1) * 3) / 2);
-  const startY = -126;
-
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const cxPos = startX + c * (cW + 3);
-      const cyPos = startY + r * (cH + 4);
-      const color = containerPalette[(r * 3 + c * 5) % containerPalette.length];
-      ctx.fillStyle = color;
-      ctx.strokeStyle = '#0F172A';
-      ctx.lineWidth = 1;
-      ctx.fillRect(cxPos, cyPos, cW, cH);
-      ctx.strokeRect(cxPos, cyPos, cW, cH);
-
-      // Corrugation line
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
-      ctx.fillRect(cxPos + 3, cyPos + 4, cW - 6, 2);
-      ctx.fillRect(cxPos + 3, cyPos + cH - 6, cW - 6, 2);
-    }
-  }
-
-  // Stern white bridge superstructure / wheelhouse
-  ctx.fillStyle = '#F8FAFC';
-  ctx.strokeStyle = '#0F172A';
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.roundRect(-42, 108, 84, 28, 4);
-  ctx.fill();
-  ctx.stroke();
-
-  // Bridge wings + radar mast
-  ctx.fillStyle = '#0284C7';
-  ctx.fillRect(-38, 113, 76, 6);
-  ctx.fillStyle = '#0F172A';
-  ctx.beginPath();
-  ctx.arc(0, 125, 4.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Bow foam spray
-  if (wakeAlpha > 0.05) {
-    ctx.strokeStyle = `rgba(255, 255, 255, ${0.75 * wakeAlpha})`;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(0, -194);
-    ctx.quadraticCurveTo(-24, -172, -40, -132);
-    ctx.moveTo(0, -194);
-    ctx.quadraticCurveTo(24, -172, 40, -132);
+    ctx.moveTo(gx, 0);
+    ctx.lineTo(gx, height);
     ctx.stroke();
   }
+  for (let gy = 0; gy < height; gy += gridStep) {
+    ctx.beginPath();
+    ctx.moveTo(0, gy);
+    ctx.lineTo(width, gy);
+    ctx.stroke();
+  }
+
+  // Multi-lane expressway widening from Act 3 road -> 4-lane corridor, then zooming in Act 5
+  const laneSpan = lerp(
+    isMobile ? 126 : 220,
+    isMobile ? Math.min(184, width * 0.48) : Math.min(480, width * 0.42),
+    expandT
+  ) * lerp(1, 0.62, zoomOut);
+
+  const roadX = width * 0.5 - laneSpan * 0.5;
+  const roadTop = lerp(0, height * 0.06, zoomOut);
+  const roadBottom = lerp(height, height * 0.58, zoomOut);
+
+  // Asphalt surface
+  ctx.fillStyle = '#0B0E14';
+  ctx.fillRect(roadX, roadTop, laneSpan, roadBottom - roadTop);
+
+  // Glowing highway shoulders
+  ctx.strokeStyle = 'rgba(248, 250, 252, 0.45)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(roadX + 6, roadTop);
+  ctx.lineTo(roadX + 6, roadBottom);
+  ctx.moveTo(roadX + laneSpan - 6, roadTop);
+  ctx.lineTo(roadX + laneSpan - 6, roadBottom);
+  ctx.stroke();
+
+  // Amber median divider
+  ctx.strokeStyle = '#FACC15';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(width * 0.5, roadTop);
+  ctx.lineTo(width * 0.5, roadBottom);
+  ctx.stroke();
+
+  // Animated dashed lane lines (scrolling downward as fleet cruises forward)
+  const dashOffset = (elapsed * 140) % 48;
+  ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([20, 28]);
+  ctx.lineDashOffset = -dashOffset;
+  [-0.25, 0.25].forEach((offsetFrac) => {
+    const lx = width * 0.5 + laneSpan * offsetFrac;
+    ctx.beginPath();
+    ctx.moveTo(lx, roadTop);
+    ctx.lineTo(lx, roadBottom);
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+
+  // Glowing GPS Route Milestones (NAMAKKAL -> SALEM -> CHENNAI / BENGALURU)
+  const milestones = [
+    { label: isMobile ? 'NAMAKKAL' : 'NAMAKKAL HUB', side: -1, yFrac: lerp(0.72, 0.46, zoomOut), color: '#22C55E' },
+    { label: isMobile ? 'SALEM' : 'SALEM JUNCTION', side: 1, yFrac: lerp(0.52, 0.33, zoomOut), color: '#38BDF8' },
+    { label: isMobile ? 'CHN / BLR' : 'CHENNAI / BLR', side: -1, yFrac: lerp(0.28, 0.18, zoomOut), color: '#FACC15' },
+  ];
+
+  milestones.forEach((m, idx) => {
+    const my = height * m.yFrac;
+    const nodeX = width * 0.5 + m.side * (laneSpan * 0.5 + (isMobile ? 12 : 44));
+    const pulse = (elapsed * 0.8 + idx * 0.33) % 1;
+
+    // Connecting telemetry line to highway shoulder
+    ctx.strokeStyle = m.color;
+    ctx.globalAlpha = 0.45 * expandT;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(width * 0.5 + m.side * (laneSpan * 0.5), my);
+    ctx.lineTo(nodeX, my);
+    ctx.stroke();
+
+    // Glowing beacon + ring
+    ctx.globalAlpha = (1 - pulse) * 0.55 * expandT;
+    ctx.beginPath();
+    ctx.arc(nodeX, my, 6 + pulse * 14, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.globalAlpha = 0.95 * expandT;
+    ctx.fillStyle = m.color;
+    ctx.beginPath();
+    ctx.arc(nodeX, my, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Milestone pill label
+    ctx.font = `700 ${isMobile ? 8 : 10}px "JetBrains Mono", monospace`;
+    ctx.textAlign = m.side < 0 ? 'right' : 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#E2E8F0';
+    ctx.fillText(m.label, nodeX + m.side * (isMobile ? 7 : 10), my);
+  });
+
+  ctx.globalAlpha = 1;
+
+  // Hero SRI RAJAGOPAL container lorry cruising upward along expressway + sister fleet
+  const truckScale =
+    baseScale * (isMobile ? 0.85 : 1.05) * lerp(1.0, 0.62, zoomOut);
+  const heroY = lerp(height * 0.48, height * (isMobile ? 0.28 : 0.29), zoomOut);
+
+  // Sister container lorry in left lane
+  drawTopDownTruck(
+    ctx,
+    width * 0.5 - laneSpan * 0.34,
+    heroY + lerp(110, 48, zoomOut) * baseScale,
+    Math.PI,
+    truckScale * 0.88,
+    elapsed + 0.4
+  );
+
+  // Hero SRI RAJAGOPAL container lorry in right-center lane
+  drawTopDownTruck(
+    ctx,
+    width * 0.5 + laneSpan * 0.16,
+    heroY,
+    Math.PI,
+    truckScale,
+    elapsed
+  );
 
   ctx.restore();
 }
@@ -571,8 +567,8 @@ export function renderFreightFrame({
   // 1. Background color choreography across all 5 acts
   let bgColor = '#F5F3EE';
   if (p >= 0.62) {
-    const oceanT = smoothstep(0.62, 0.72, p);
-    bgColor = lerpColor('#F5F3EE', '#031842', oceanT);
+    const expressT = smoothstep(0.62, 0.72, p);
+    bgColor = lerpColor('#F5F3EE', '#060A14', expressT);
   }
   ctx.fillStyle = bgColor;
   ctx.fillRect(0, 0, width, height);
@@ -720,7 +716,7 @@ export function renderFreightFrame({
     );
     ctx.restore();
 
-    // Draw the SAME white VELOX container on the crane spreader until coupled at 0.22
+    // Draw the SAME white SRI RAJAGOPAL container on the crane spreader until coupled at 0.22
     if (p < 0.22) {
       drawCorrugatedContainer(
         ctx,
@@ -730,7 +726,7 @@ export function renderFreightFrame({
         cH,
         '#FFFFFF',
         '#0284C7',
-        'VELOX'
+        CONTAINER_MARK
       );
     }
   }
@@ -877,66 +873,25 @@ export function renderFreightFrame({
   }
 
   // ---------------------------------------------------------------------------
-  // ACT 4 & 5 (0.60 – 1.00): Ocean Expansion + Container Ship + Horizon Zoom-Out
+  // ACT 4 & 5 (0.60 – 1.00): Pan-India Express Highway & Fleet Hub + Outro Zoom
   // ---------------------------------------------------------------------------
   if (p >= 0.60) {
-    const oceanAlpha = smoothstep(0.60, 0.71, p);
+    const expressAlpha = smoothstep(0.60, 0.70, p);
+    const expandT = smoothstep(0.62, 0.74, p);
+    const zoomOut = smoothstep(0.86, 1.0, p);
 
     ctx.save();
-    ctx.globalAlpha = oceanAlpha;
-
-    // Rich royal-blue ocean gradient (#031842 -> #0a2e6e)
-    const seaGrad = ctx.createLinearGradient(0, 0, 0, height);
-    seaGrad.addColorStop(0, '#031842');
-    seaGrad.addColorStop(0.55, '#0a2e6e');
-    seaGrad.addColorStop(1, '#060A14');
-    ctx.fillStyle = seaGrad;
-    ctx.fillRect(0, 0, width, height);
-
-    // Animated sinusoidal ocean wave crests
-    ctx.strokeStyle = 'rgba(125, 211, 252, 0.16)';
-    ctx.lineWidth = 1.6;
-    const waveRows = isMobile ? 10 : 14;
-    for (let r = 0; r < waveRows; r++) {
-      const baseY = ((r / waveRows) * height + elapsed * 24) % height;
-      ctx.beginPath();
-      for (let x = 0; x <= width; x += 28) {
-        const wy =
-          baseY +
-          Math.sin(x * 0.015 + elapsed * 1.4 + r) * 6 +
-          Math.cos(x * 0.008 - elapsed * 0.9) * 4;
-        if (x === 0) ctx.moveTo(x, wy);
-        else ctx.lineTo(x, wy);
-      }
-      ctx.stroke();
-    }
-
-    // Ship expands from centered cargo bay (0.62 -> 0.73) & zooms out to horizon (0.86 -> 1.00)
-    const shipIn = smoothstep(0.62, 0.73, p);
-    const zoomOut = smoothstep(0.86, 1.0, p);
-    const shipScale =
-      baseScale *
-      (isMobile ? 0.82 : 1.02) *
-      lerp(0.45, 1.0, shipIn) *
-      lerp(1.0, 0.38, zoomOut);
-
-    const shipY = lerp(
-      lerp(height * 0.48, height * 0.44, shipIn),
-      height * (isMobile ? 0.26 : 0.27),
-      zoomOut
-    );
-    const shipSwayX = Math.sin(elapsed * 0.8) * 5 * (1 - zoomOut * 0.6);
-
-    ctx.globalAlpha = oceanAlpha * shipIn;
-    drawTopDownShip(
+    ctx.globalAlpha = expressAlpha;
+    drawPanIndiaExpressway(
       ctx,
-      width * 0.5 + shipSwayX,
-      shipY,
-      shipScale,
+      width,
+      height,
+      baseScale,
       elapsed,
-      lerp(1, 0.7, zoomOut) * shipIn
+      expandT,
+      zoomOut,
+      isMobile
     );
-
     ctx.restore();
   }
 }
